@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Dispos chirurgiens</title>
+<meta name="claude:search" content="Application mobile de planning hebdomadaire pour une équipe de chirurgiens. Chacun choisit pour chaque matin et après-midi du lundi au vendredi une activité parmi neuf (DTU, Maternité/ENDOC, Consultation, Bureau, AMBU, FAC, Congrès, SEMUR, Absent), puis le planning s'affiche en tableau coloré ou jour par jour. Style application de téléphone sobre aux couleurs du bloc opératoire.">
+<meta name="theme-color" content="#0d6e7a">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Dispos">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4f7f7,#0b1416);--card:light-dark(#fff,#13211f);--ink:light-dark(#0f1c1e,#e6efef);--mute:light-dark(#5b6b6d,#93a5a7);--line:light-dark(#dde5e6,#24393a);
+--ok:#0d6e7a;--okbg:light-dark(#d7eff1,#0f3a40);--no:#d4533b;--nobg:light-dark(#fbe1db,#4a2019);--out:light-dark(#7a8587,#8a9799);--outbg:light-dark(#eceff0,#252f31)}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Schibsted Grotesk",system-ui,sans-serif;overflow-x:clip}
+.app{max-width:560px;margin:0 auto;min-height:100vh;padding:env(safe-area-inset-top) max(16px,env(safe-area-inset-right)) calc(96px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+header{padding:22px 0 10px;display:flex;align-items:flex-end;gap:8px}
+header div{flex:1}
+h1{font-size:30px;line-height:1.05;margin:0;font-weight:800;text-wrap:balance}
+.sub{color:var(--mute);font-size:14px;margin:4px 0 0}
+.note{font-size:14px;color:var(--mute);background:var(--card);border:1px dashed var(--line);border-radius:12px;padding:10px 12px;margin:10px 0}
+.note b{color:var(--ink)}
+.week{display:flex;align-items:center;gap:8px;margin:12px 0}
+.week b{flex:1;text-align:center;font-size:16px}
+button{font:inherit;color:inherit;cursor:pointer}
+.ib{width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);font-size:20px;flex:none}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--ok);outline-offset:2px}
+select,input{font:inherit;font-size:16px;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;height:48px;width:100%}
+label.f{display:block;font-size:14px;color:var(--mute);margin:10px 0 4px}
+.day{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px;margin:10px 0}
+.day h2{font-size:17px;margin:0 0 8px}
+.slot{display:grid;grid-template-columns:4.6em minmax(0,1fr);gap:8px;align-items:center;margin:6px 0}
+.slot span{font-size:14px;color:var(--mute)}
+.slot{display:block;margin:10px 0 4px}
+.slot>span{display:block;margin-bottom:4px}
+.opts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.opt{min-height:44px;border-radius:11px;border:1.5px solid var(--line);background:transparent;font-size:13px;line-height:1.1;padding:3px}
+.opt[aria-pressed=true]{background:color-mix(in srgb,var(--c) 18%,var(--card));border-color:var(--c);color:var(--c);font-weight:800}
+.tag{background:color-mix(in srgb,var(--c) 18%,var(--card));color:var(--c);font-weight:700}
+.seg{display:grid;grid-template-columns:1fr 1fr;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:3px;margin:10px 0}
+.seg button{height:40px;border:0;border-radius:9px;background:none;font-size:14px;color:var(--mute)}
+.seg button[aria-pressed=true]{background:var(--ok);color:#fff;font-weight:600}
+.tw{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:16px;margin:10px 0}
+table.t{border-collapse:separate;border-spacing:1px;width:100%;font-size:12px;padding:4px 2px}
+.t th{font-weight:600;color:var(--mute);font-size:12px;padding:2px}
+.t th.d{color:var(--ink);font-size:13px}
+.t th.nm{text-align:left;position:sticky;left:0;background:var(--card);padding-right:6px;color:var(--ink);font-size:13px;white-space:nowrap;max-width:5.6em;overflow:hidden;text-overflow:ellipsis;font-size:12px;padding-right:3px}
+.t td{text-align:center;height:34px;min-width:26px;border-radius:6px;font-size:10px;padding:0 1px}
+.t td.d0,.t th.d0{border-left:2px solid var(--line)}
+@media(min-width:480px){.t td{font-size:11px;min-width:32px}}
+.t td.no{color:var(--line);background:none}
+.lg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;font-size:13px;margin:8px 0}
+.lg span{border-radius:8px;padding:4px 8px}
+.grp{display:flex;gap:6px;align-items:baseline;flex-wrap:wrap;margin:3px 0}
+.grp b{font-size:12px;border-radius:6px;padding:1px 6px}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.btn{min-height:50px;border-radius:14px;border:0;background:var(--ok);color:#fff;font-weight:600;padding:0 18px;flex:1}
+.btn.alt{background:var(--card);color:var(--ink);border:1px solid var(--line)}
+.btn:disabled{opacity:.6}
+.toast{position:fixed;left:50%;bottom:calc(88px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:14px;opacity:0;transition:opacity .25s;pointer-events:none;max-width:90vw;text-align:center}
+.toast.on{opacity:1}
+.prog{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px}
+.bar{height:10px;border-radius:6px;background:var(--line);overflow:hidden;margin:8px 0}
+.bar i{display:block;height:100%;background:var(--ok)}
+.miss{font-size:14px;color:var(--mute)}
+.chips{display:flex;flex-wrap:wrap;gap:5px;align-content:flex-start}
+.chip{font-size:13px;padding:3px 9px;border-radius:20px;white-space:nowrap}
+.c1{background:var(--okbg);color:var(--ok);font-weight:600}.c2{background:var(--nobg);color:var(--no)}.c3{background:var(--outbg);color:var(--out)}
+.ps{display:grid;grid-template-columns:4.6em minmax(0,1fr);gap:8px;padding:8px 0;border-top:1px solid var(--line)}
+.day h2+.ps{border-top:0}
+.ps .n{font-size:22px;font-weight:800;color:var(--ok);line-height:1}
+.ps .n.zero{color:var(--no)}
+.ps small{display:block;font-size:13px;color:var(--mute)}
+.legend{display:flex;gap:8px;flex-wrap:wrap;font-size:13px;margin:8px 0}
+.login{max-width:420px;margin:12vh auto 0;text-align:center}
+.login img{width:96px;height:96px;border-radius:22px}
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:flex;justify-content:center;padding-bottom:env(safe-area-inset-bottom)}
+nav button{flex:1;max-width:186px;height:64px;border:0;background:none;font-size:14px;color:var(--mute)}
+nav button[aria-current=page]{color:var(--ok);font-weight:800;box-shadow:inset 0 3px 0 var(--ok)}
+.loading{opacity:.5;pointer-events:none}
+[hidden]{display:none!important}
+@media(prefers-reduced-motion:reduce){.toast{transition:none}}
+</style>
+</head>
+<body>
+<div class="login app" id="login" hidden>
+  <img src="icon-192.png" alt="">
+  <h1 style="margin-top:16px">Dispos chirurgiens</h1>
+  <p class="sub">Entre le code d'équipe qu'on t'a donné.</p>
+  <form id="loginf"><label class="f" for="code" style="text-align:left">Code d'équipe</label>
+  <input id="code" autocomplete="off" autocapitalize="off" spellcheck="false">
+  <div class="row"><button class="btn" id="loginb">Entrer</button></div></form>
+</div>
+
+<div class="app" id="main" hidden>
+<header><div><h1 id="title">Ma semaine</h1><p class="sub">Lundi au vendredi, matin et après-midi</p></div><button class="ib" id="reload" aria-label="Actualiser">↻</button></header>
+<p class="note" id="demo" hidden>Maquette : les noms et réponses sont des exemples, et tout reste sur ce téléphone. Dans la version finale, les 8 verront le même planning.</p>
+<p class="note" id="install" hidden></p>
+
+<div class="week"><button class="ib" id="prev" aria-label="Semaine précédente">‹</button><b id="wk"></b><button class="ib" id="next" aria-label="Semaine suivante">›</button></div>
+
+<section id="v-me">
+<label class="f" for="who">Je suis</label>
+<select id="who"></select>
+<div id="state" class="miss" style="margin-top:6px"></div>
+<div id="grid"></div>
+<div class="row"><button class="btn" id="save">Enregistrer ma semaine</button></div>
+<div class="row"><button class="btn alt" id="copyprev">Reprendre la semaine précédente</button></div>
+</section>
+
+<section id="v-plan" hidden>
+<div class="prog"><b id="pcount"></b><div class="bar"><i id="pbar"></i></div><div class="miss" id="pmiss"></div></div>
+<div class="seg" role="group" aria-label="Affichage"><button id="m-tab" aria-pressed="true">Tableau</button><button id="m-day" aria-pressed="false">Jour par jour</button></div>
+<div id="plan"></div>
+<div class="lg" id="legend"></div>
+<div class="row"><button class="btn" id="copy">Copier le planning (pour SMS, mail…)</button></div>
+</section>
+
+<section id="v-team" hidden>
+<p class="sub">Les noms et adresses mail de l'équipe, à remplir une seule fois. Le mail sert à la relance du jeudi 8 h si la semaine suivante n'est pas remplie.</p>
+<div id="names"></div>
+<div class="row"><button class="btn" id="savenames">Enregistrer l'équipe</button></div>
+<div class="row"><button class="btn alt" id="logout">Changer de code d'équipe</button></div>
+</section>
+</div>
+
+<nav id="nav" hidden><button data-v="me" aria-current="page">Ma semaine</button><button data-v="plan">Planning</button><button data-v="team">Équipe</button></nav>
+<div class="toast" id="toast" role="status"></div>
+
+<script src="config.js"></script>
+<script>
+{
+const DAYS=["Lundi","Mardi","Mercredi","Jeudi","Vendredi"],SLOTS=["Matin","Après-midi"];
+// v = valeur enregistrée, k = code court du tableau, b = texte du bouton, l = nom complet, c = couleur
+const OPTS=[
+ {v:1,k:"DTU",b:"DTU",l:"DTU",c:"#0d7f8c"},
+ {v:2,k:"MAT",b:"Mater.<br>ENDOC",l:"Maternité / ENDOC",c:"#c2417a"},
+ {v:3,k:"CS",b:"Consultation",l:"Consultation",c:"#2f6fd0"},
+ {v:4,k:"BUR",b:"Bureau",l:"Bureau",c:"#7b5bd2"},
+ {v:5,k:"AMB",b:"AMBU",l:"AMBU",c:"#d9701a"},
+ {v:6,k:"FAC",b:"FAC",l:"FAC",c:"#9a7d0a"},
+ {v:7,k:"CFO",b:"Congrès",l:"Congrès",c:"#2a8f5a"},
+ {v:9,k:"SEM",b:"SEMUR",l:"SEMUR",c:"#b0412e"},
+ {v:8,k:"ABS",b:"Absent",l:"Absent",c:"#7a8587"}];
+const O=Object.fromEntries(OPTS.map(o=>[o.v,o]));
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const ls={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const CFG=window.APP_CONFIG||{};
+const LIVE=!!(CFG.SUPABASE_URL&&CFG.SUPABASE_ANON_KEY);
+
+// ---------- Données ----------
+async function rpc(fn,args){
+  const r=await fetch(CFG.SUPABASE_URL.replace(/\/$/,"")+"/rest/v1/rpc/"+fn,{method:"POST",
+    headers:Object.assign({"Content-Type":"application/json",apikey:CFG.SUPABASE_ANON_KEY},
+      /^eyJ/.test(CFG.SUPABASE_ANON_KEY)?{Authorization:"Bearer "+CFG.SUPABASE_ANON_KEY}:{}),body:JSON.stringify(args)});
+  if(!r.ok){const t=await r.text();throw new Error(/code invalide/.test(t)?"code":"net")}
+  const t=await r.text();return t?JSON.parse(t):null;
+}
+const DEMO_KEY="dispos-demo";
+// Démo : exemples de réponses pour 6 chirurgiens sur 8, pour voir le planning rempli.
+const demo=()=>{const d=ls.get(DEMO_KEY);if(d&&d.v==2)return d;
+  const w=wkey(addD(monday(new Date()),7)),P=[[1,1,3,4,5,5,1,2,3,3],[2,2,1,1,3,4,6,6,1,1],[3,4,2,2,1,1,5,5,7,7],[5,5,3,3,1,1,2,2,4,8],[8,8,8,8,8,8,8,8,8,8],[1,4,1,3,2,2,3,4,1,1]];
+  const r={};P.forEach((p,i)=>r[i]=p);
+  return{v:2,names:["Dr Martin","Dr Bernard","Dr Dubois","Dr Thomas","Dr Robert","Dr Richard","Dr Petit","Dr Durand"],emails:Array(8).fill(""),resp:{[w]:r}}};
+const api=LIVE?{
+  getWeek:(code,w)=>rpc("get_week",{p_code:code,p_week:w}),
+  saveResp:(code,w,i,s)=>rpc("save_resp",{p_code:code,p_week:w,p_idx:i,p_slots:s}),
+  saveNames:(code,n,m)=>rpc("save_team",{p_code:code,p_names:n,p_emails:m})
+}:{
+  async getWeek(c,w){const d=demo();const p=wkey(addD(parse(w),-7));return{names:d.names,emails:d.emails,resp:d.resp[w]||{},prev:d.resp[p]||{}}},
+  async saveResp(c,w,i,s){const d=demo();(d.resp[w]=d.resp[w]||{})[i]=s;ls.set(DEMO_KEY,d)},
+  async saveNames(c,n,m){const d=demo();d.names=n;d.emails=m;ls.set(DEMO_KEY,d)}
+};
+
+// ---------- Dates ----------
+const monday=d=>{const x=new Date(d.getFullYear(),d.getMonth(),d.getDate());x.setDate(x.getDate()-(x.getDay()+6)%7);return x};
+const addD=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
+const wkey=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+const parse=s=>{const[y,m,d]=s.split("-").map(Number);return new Date(y,m-1,d)};
+const fmt=d=>d.toLocaleDateString("fr-FR",{day:"numeric",month:"short"});
+
+// Par défaut : semaine prochaine (on remplit à l'avance). Le week-end compte comme "avant la semaine".
+let week=addD(monday(new Date()),7);
+let code=ls.get("dispos-code")||"";
+let me=ls.get("dispos-me");
+let cur={names:[],emails:[],resp:{},prev:{}},draft=[],view="me",dirty=false,mode=ls.get("dispos-mode")||"tab";
+
+function toast(t){const e=$("toast");e.textContent=t;e.classList.add("on");clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove("on"),2200)}
+const busy=b=>$("main").classList.toggle("loading",b);
+
+async function load(){
+  busy(true);
+  try{cur=await api.getWeek(code,wkey(week));cur.resp=cur.resp||{};cur.prev=cur.prev||{};cur.emails=cur.emails||[];ls.set("dispos-cache-"+wkey(week),cur)}
+  catch(e){
+    if(e.message==="code"){code="";ls.set("dispos-code","");showLogin("Code d'équipe incorrect.");busy(false);return}
+    const c=ls.get("dispos-cache-"+wkey(week));if(c)cur=c;toast("Pas de connexion, affichage de la dernière version");
+  }
+  busy(false);dirty=false;render();
+}
+
+function render(){
+  const f=addD(week,4);$("wk").textContent=`Semaine du ${fmt(week)} au ${fmt(f)}`;
+  document.querySelectorAll("nav button").forEach(b=>b.setAttribute("aria-current",b.dataset.v==view?"page":"false"));
+  ["me","plan","team"].forEach(x=>$("v-"+x).hidden=x!=view);
+  $("title").textContent={me:"Ma semaine",plan:"Planning de la semaine",team:"L'équipe"}[view];
+  document.querySelector(".week").hidden=view=="team";
+  ({me:renderMe,plan:renderPlan,team:renderTeam})[view]();
+}
+
+function renderMe(){
+  $("who").innerHTML=(me==null?'<option value="" selected disabled>Choisis ton nom</option>':"")+cur.names.map((n,i)=>`<option value="${i}"${i===me?" selected":""}>${esc(n)}</option>`).join("");
+  if(!dirty){const r=me!=null&&cur.resp[me];draft=r?r.slice():Array(10).fill(0)}
+  $("state").textContent=me==null?"":(cur.resp[me]?"Ta semaine est enregistrée. Tu peux la modifier.":"Pas encore rempli pour cette semaine.");
+  $("grid").innerHTML=DAYS.map((d,di)=>`<div class="day"><h2>${d} ${fmt(addD(week,di))}</h2>${SLOTS.map((s,si)=>{const i=di*2+si;return `<div class="slot"><span>${s}</span><div class="opts" role="group" aria-label="${d} ${s}">${OPTS.map(o=>`<button class="opt" style="--c:${o.c}" data-i="${i}" data-v="${o.v}" aria-pressed="${draft[i]==o.v}">${o.b}</button>`).join("")}</div></div>`}).join("")}</div>`).join("");
+}
+
+function renderPlan(){
+  const r=cur.resp,N=cur.names;
+  const done=N.filter((n,i)=>r[i]).length,miss=N.filter((n,i)=>!r[i]);
+  $("pcount").textContent=`${done} sur ${N.length} ont rempli leur semaine`;
+  $("pbar").style.width=(N.length?done/N.length*100:0)+"%";
+  $("pmiss").textContent=miss.length?"En attente : "+miss.join(", "):"Tout le monde a répondu, le planning est complet.";
+  $("m-tab").setAttribute("aria-pressed",mode=="tab");$("m-day").setAttribute("aria-pressed",mode=="day");
+  $("legend").innerHTML=OPTS.map(o=>`<span class="tag" style="--c:${o.c}">${o.k} · ${o.l}</span>`).join("");
+  if(mode=="tab"){
+    const head=`<tr><th></th>${DAYS.map((d,di)=>`<th class="d" colspan="2">${d.slice(0,3)} ${addD(week,di).getDate()}</th>`).join("")}</tr>
+      <tr><th></th>${DAYS.map(()=>`<th>M</th><th>AM</th>`).join("")}</tr>`;
+    const rows=N.map((n,k)=>`<tr><th class="nm" scope="row">${esc(n)}</th>${DAYS.map((d,di)=>[0,1].map(si=>{const v=r[k]&&r[k][di*2+si],o=O[v];
+      return o?`<td class="tag" style="--c:${o.c}" title="${d} ${SLOTS[si]} : ${o.l}">${o.k}</td>`:'<td class="no">·</td>'}).join("")).join("")}</tr>`).join("");
+    $("plan").innerHTML=`<div class="tw"><table class="t">${head}${rows}</table></div>`;
+  }else{
+    $("plan").innerHTML=DAYS.map((d,di)=>`<div class="day"><h2>${d} ${fmt(addD(week,di))}</h2>${SLOTS.map((s,si)=>{const i=di*2+si;
+      const g=OPTS.map(o=>[o,N.filter((n,k)=>r[k]&&r[k][i]==o.v)]).filter(x=>x[1].length);
+      return `<div class="ps"><div><small>${s}</small></div><div>${g.map(([o,ns])=>`<div class="grp"><b class="tag" style="--c:${o.c}">${o.k}</b>${ns.map(esc).join(", ")}</div>`).join("")||'<span class="miss">Pas encore de réponse</span>'}</div></div>`}).join("")}</div>`).join("");
+  }
+}
+
+function renderTeam(){$("names").innerHTML=cur.names.map((n,i)=>`<div class="day"><label class="f" for="n${i}" style="margin-top:0">Chirurgien ${i+1}</label><input id="n${i}" value="${esc(n)}" autocomplete="off"><label class="f" for="e${i}">Mail</label><input id="e${i}" type="email" inputmode="email" value="${esc(cur.emails[i]||"")}" autocomplete="off" placeholder="prenom.nom@exemple.fr"></div>`).join("")}
+
+function textPlan(){
+  let out=$("wk").textContent+"\n";
+  DAYS.forEach((d,di)=>SLOTS.forEach((s,si)=>{const i=di*2+si;
+    const g=OPTS.map(o=>[o,cur.names.filter((n,k)=>cur.resp[k]&&cur.resp[k][i]==o.v)]).filter(x=>x[1].length);
+    out+=`\n${d} ${s.toLowerCase()} : ${g.length?g.map(([o,ns])=>o.l+" "+ns.join(", ")).join(" | "):"aucune réponse"}`}));
+  const miss=cur.names.filter((n,k)=>!cur.resp[k]);if(miss.length)out+=`\n\nPas encore répondu : ${miss.join(", ")}`;
+  return out;
+}
+
+function showLogin(msg){$("main").hidden=$("nav").hidden=true;$("login").hidden=false;$("code").value="";if(msg)toast(msg)}
+function showMain(){$("login").hidden=true;$("main").hidden=$("nav").hidden=false;$("demo").hidden=LIVE;installHint();load()}
+
+function installHint(){
+  const standalone=matchMedia("(display-mode: standalone)").matches||navigator.standalone;
+  if(standalone||ls.get("dispos-hint-off"))return;
+  const ios=/iphone|ipad|ipod/i.test(navigator.userAgent);
+  const e=$("install");e.hidden=false;
+  e.innerHTML=(ios?"<b>Installer sur l'iPhone :</b> dans Safari, touche le bouton Partager (carré avec une flèche), puis « Sur l'écran d'accueil ».":"<b>Installer sur le téléphone :</b> dans Chrome, touche le menu ⋮ puis « Ajouter à l'écran d'accueil » ou « Installer l'application ».")+' <button class="ib" style="width:auto;height:32px;padding:0 10px;font-size:13px" id="hintoff">OK</button>';
+  $("hintoff").onclick=()=>{ls.set("dispos-hint-off",true);e.hidden=true};
+}
+
+$("loginf").onsubmit=async e=>{e.preventDefault();const c=$("code").value.trim();if(!c)return;
+  if(LIVE){$("loginb").disabled=true;try{await api.getWeek(c,wkey(week))}catch(err){$("loginb").disabled=false;toast(err.message==="code"?"Code d'équipe incorrect":"Pas de connexion");return}$("loginb").disabled=false}
+  code=c;ls.set("dispos-code",c);showMain()};
+$("nav").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;view=b.dataset.v;scrollTo(0,0);if(view=="me")render();else load()});
+$("reload").onclick=load;
+$("prev").onclick=()=>{week=addD(week,-7);load()};
+$("next").onclick=()=>{week=addD(week,7);load()};
+$("who").onchange=e=>{me=+e.target.value;ls.set("dispos-me",me);dirty=false;renderMe()};
+$("grid").addEventListener("click",e=>{const b=e.target.closest(".opt");if(!b)return;draft[+b.dataset.i]=+b.dataset.v;dirty=true;
+  b.parentNode.querySelectorAll(".opt").forEach(o=>o.setAttribute("aria-pressed",o===b))});
+$("save").onclick=async()=>{
+  if(me==null){toast("Choisis d'abord ton nom");return}
+  const left=draft.filter(v=>!v).length;if(left){toast(`Il reste ${left} créneau${left>1?"x":""} à remplir`);return}
+  $("save").disabled=true;
+  try{await api.saveResp(code,wkey(week),me,draft.slice());cur.resp[me]=draft.slice();dirty=false;renderMe();toast("Semaine enregistrée")}
+  catch(e){toast("Échec de l'enregistrement, vérifie ta connexion")}
+  $("save").disabled=false};
+$("copyprev").onclick=()=>{const p=me!=null&&cur.prev[me];if(!p){toast("Rien d'enregistré la semaine précédente");return}draft=p.slice();dirty=true;
+  document.querySelectorAll(".opt").forEach(o=>o.setAttribute("aria-pressed",draft[+o.dataset.i]==+o.dataset.v));toast("Repris, pense à enregistrer")};
+$("copy").onclick=async()=>{try{await navigator.clipboard.writeText(textPlan());toast("Planning copié")}catch(e){toast("Copie impossible")}};
+$("savenames").onclick=async()=>{const n=cur.names.map((x,i)=>$("n"+i).value.trim()||x),m=cur.names.map((x,i)=>$("e"+i).value.trim());
+  const bad=m.findIndex(x=>x&&!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(x));if(bad>=0){toast(`Mail du chirurgien ${bad+1} incorrect`);return}
+  try{await api.saveNames(code,n,m);cur.names=n;cur.emails=m;toast("Équipe enregistrée")}catch(e){toast("Échec, vérifie ta connexion")}};
+$("m-tab").onclick=()=>{mode="tab";ls.set("dispos-mode",mode);renderPlan()};
+$("m-day").onclick=()=>{mode="day";ls.set("dispos-mode",mode);renderPlan()};
+$("logout").onclick=()=>{code="";ls.set("dispos-code","");showLogin()};
+
+if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
+if(code||!LIVE)showMain();else showLogin();
+}
+</script>
+</body>
+</html>
