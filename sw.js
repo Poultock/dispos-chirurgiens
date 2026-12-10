@@ -1,4 +1,4 @@
-const C="dispos-v1",FILES=["./","index.html","config.js","manifest.webmanifest","icon-192.png","icon-512.png","icon-180.png"];
+const C="dispos-v2",FILES=["./","index.html","config.js","manifest.webmanifest","icon-192.png","icon-512.png","icon-180.png"];
 self.addEventListener("install",e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(FILES)));self.skipWaiting()});
 self.addEventListener("activate",e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==C).map(k=>caches.delete(k)))));self.clients.claim()});
 // Réseau d'abord (pour avoir la dernière version), cache si hors ligne. Les appels Supabase ne sont pas mis en cache.
